@@ -45,6 +45,18 @@ int objNum = chi("number_of_objects");
 i@objId = fit01(rand(@ptnum * seed), 0, objNum);
 ```
 
+**Check if attribute is equal to some value**
+```c
+int div = chi("divisions");
+
+if (div == 4){
+    i@isquare = 1;
+}
+else {
+   i@isquare == 0;
+}
+```
+
 **Add two strings**
 ```c
 string a = chs("SM_");
@@ -222,6 +234,41 @@ size = min(size);
 ```c
 if ((@ptnum == 0) || (@ptnum == (@numpt-1))) f@pscale = 2; 
 else f@pscale = 1;
+```
+
+**Scale on selected axis**
+```c
+float gradient = @ptnum/(@numpt-1.0);
+float ramp = chramp("ramp",gradient);
+
+vector dir = chv("dir");
+v@scale = 1;
+
+if(dir.x > 0){
+    v@scale.x = fit01(ramp, 0, 1);
+}
+if (dir.y > 0){
+    v@scale.y = fit01(ramp, 0,1);
+}
+if(dir.z > 0){
+    v@scale.z = fit01(ramp, 0,1);
+}
+```
+
+**Random scale per piece**
+```c
+int num_pieces = nuniqueval(0,"prim", "pieces");
+i@num_pieces = num_pieces;
+
+float seed = chf("seed");
+
+float minScale = chf("min_scale");
+float maxScale = chf ("max_scale");
+
+for (int i=0; i<num_pieces; i++){
+    float scale = fit01(rand(@primnum + seed * i), minScale, maxScale);
+    f@scale = scale;
+}
 ```
 
 **Rotate with quaterion XYZ**
