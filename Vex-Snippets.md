@@ -1,7 +1,7 @@
 ### Groups
 
 **Set groups on first and last point**
-```ruby
+```c
 if (@ptnum == 0)
     setpointgroup(0, "frontpt", @ptnum, 1, "set");
 if (@ptnum == (@numpt-1))
@@ -9,7 +9,7 @@ if (@ptnum == (@numpt-1))
 ```
 
 **Set edge group based on direction and tolerance**
-```ruby
+```c
 vector n = normalize(chv("direction"));
 float tolerance = ch("tolerance");
 string group = chs("group_name");
@@ -28,33 +28,103 @@ foreach (int pt; pts)
 }
 ```
 
+**Set the group for a highest prim**
+```c
+vector max = getbbox_max(0);
+
+if(@P.y == max.y) { i@group_top = 1; }
+```
+
 ### Attributes
 
+**Set random id to points**
+```c
+float seed = chf("seed");
+int objNum = chi("number_of_objects");
+
+i@objId = fit01(rand(@ptnum * seed), 0, objNum);
+```
+
+**Add two strings**
+```c
+string a = chs("SM_");
+string b = chs("WindowTall");
+
+string c = a + b;
+s@c = c;
+```
 
 **Count number of unique string attributes**
-```ruby
+```c
 int maxVar = nuniqueval(0, "prim", "name");
 i@maxVar = maxVar;
 ```
 
+**Count and pick random objects based on percentage**
+```c
+float val = rand(@P + chf("seed"));
+
+if(val < 0.3){
+    v@Cd = set(1,0,0);
+    setdetailattrib(0, "objSelected", 1, "add");
+}
+```
+
 **Get attribute value**
-```ruby
+```c
 point("../attribwrangle1",0, "sizeX", 0)
 ```
 
 **Get bound size**
-```ruby
+```c
 vector size = getbbox_size(0);
 f@sizeX = size[0];
 f@sizeY = size[1];
 f@sizeZ = size[2];
 ```
 
+**Set letter variant id**
+```c
+int var_id = chi("../variant"); //path to 'switch' node where variants are selected
+i@var_id = var_id;
+string char = chr(65); // changes 0 value to char 'a'
+int num = ord(char);
+
+
+if(i@var_id == 0){
+    s@var_prefix = tolower(char);
+}
+else {
+    s@var_prefix = tolower(chr(num + var_id));
+}
+```
+
+**Removes points based on string attribute**
+```c
+string name = tolower(s@name);
+
+if(name ~= "*plank*")
+    removepoint(0,i@ptnum, 1);
+```
+**Find string attribute and add value**
+```c
+if(match("*desk*", @name)){
+
+s@value = "small";
+}
+```
+
+**Count length of each prim**
+```c
+int pts[] = primpoints(0, @primnum);
+@length = length(vector(point(0, "P", pts[0])) - vector(point(0, "P", pts[1])));
+```
+
 ### Curves
 
 
 **Bend curve**
-```ruby
+```c
 float ptnum = @ptnum;
 float ptmax = @numpt;
 
@@ -68,7 +138,7 @@ float ramp = chramp("ramp", @gradient);
 ```
 
 **Curve from profile**
-```ruby
+```c
 float profile = chramp("profile", 1);
 int pointCount = chi("./profile");
 
@@ -89,20 +159,85 @@ addprim(0, "polyline", pnts);
 
 
 **Offset based on normal direction**
-```ruby
+```c
 @P += @N * chf("dist");
 ```
 
 **Ray to min value**
-```ruby
+```c
 v@P = minpos(1, v@P);
 ```
 
-### Noises
+**Removes points from center**
+```c
+float radius = chf("radius");
+if(length(@P) < radius){
+    removepoint(0, @ptnum);
+}
+```
+**Create points and randomize scale with for loop**
+```c
+// Run over Detail
+for(int i=0; i<chi("num"); i++){
+    int pt = addpoint(0, set(i,0,0));
+    float pscale = rand(i + chf("seed"));
+    setpointattrib(0, "pscale", pt, pscale);
+}
+```
 
+**Random value based on position**
+```c
+float val = rand(@P + chf("seed"));
+val = chramp("ramp", val);
+float threshold = fit(val, 0.0, 1.0, -1.0, 1.0);
+
+if(@P.y < threshold){
+    v@Cd = set(1,0,0);
+}
+```
+
+### Geometry manipulation
+
+**Circle from line**
+```c
+float gradient = (float)@ptnum/(float)(@numpt-1);
+
+@P.y = cos(gradient * (2 * $PI));
+@P.z = sin(gradient * (2 * $PI));
+```
+
+**Box to sphere**
+```c
+vector centroid = getbbox_center(0);
+vector size = getbbox_size(0);
+size = min(size);
+@P -= centroid;
+@P *= (1.0/size);
+@P = lerp(@P, normalize(@P), chf('blend'));
+@P *= size;
+@P += centroid;
+```
+
+**Scale first and last point**
+```c
+if ((@ptnum == 0) || (@ptnum == (@numpt-1))) f@pscale = 2; 
+else f@pscale = 1;
+```
+
+**Rotate with quaterion XYZ**
+```c
+// Add angle in XYZ axis
+float angleX = radians(chf('angle_x'));
+float angleY = radians(chf('angle_y'));
+float angleZ = radians(chf('angle_z'));
+
+// Apply rotation
+vector rot = set(angleX,angleY,angleZ);
+@P = qrotate(quaternion(rot), @P);
+```
 
 **Simplex noise**
-```ruby
+```c
 float scale = chf("scale");
 float offset = chf("offset");
 float amp = chf("amplitude");
@@ -118,7 +253,7 @@ noise = noise * amp;
 ```
 
 **Ripple noise**
-```ruby
+```c
 vector pos = @P * chf("scale");
 vector4 v = set(pos.x, pos.y, pos.z, chf("offset"));
 float val = noise(v);
@@ -129,7 +264,7 @@ val = sin(val * $PI * 2.0 * chi("waveNum"));
 ```
 
 **Perlin noise**
-```ruby
+```c
 float scale = chf("scale");
 float offset = chf("offset");
 float amp = chf("amplitude");
@@ -142,4 +277,22 @@ noise = fit(noise, 0, amp, -1, 1 );
 noise = noise * amp;
 
 @P += @N * noise;
+```
+
+**Scale on local position**
+```c
+float scale = chf("scale");
+vector geoPos = point(1, "P", 0); // point where geometry is located
+
+@P -= geoPos;
+@P *= scale;
+@P += geoPos;
+```
+
+**Vector with cross product**
+```c
+// Improves object orientation
+vector crossv = cross(set(0.0, 1.0, 0.0), @N);
+
+v@up = crossv;
 ```
