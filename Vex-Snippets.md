@@ -132,6 +132,13 @@ int pts[] = primpoints(0, @primnum);
 @length = length(vector(point(0, "P", pts[0])) - vector(point(0, "P", pts[1])));
 ```
 
+**Count offset lines in x and y axis**
+```c
+vector bboxSize = getbbox_size(0);
+@offsety = bboxSize.y * chf("offset_top") /2;
+@offsetx = bboxSize.x * chf("offset_side") /2;
+```
+
 ### Curves
 
 
@@ -169,6 +176,10 @@ addprim(0, "polyline", pnts);
 
 ### Points
 
+**Orient each point**
+```c
+@N = normalize(point(1,"P",0)-@P); //require a center point between two points in input1
+```
 
 **Offset based on normal direction**
 ```c
@@ -271,6 +282,17 @@ for (int i=0; i<num_pieces; i++){
 }
 ```
 
+**Random scale**
+```c
+float seed = chf("seed");
+
+float minScale = chf("min_scale");
+float maxScale = chf ("max_scale");
+float scale = fit01(rand(@ptnum + seed * 23), minScale, maxScale);
+
+@pscale = scale;
+```
+
 **Rotate with quaterion XYZ**
 ```c
 // Add angle in XYZ axis
@@ -281,6 +303,49 @@ float angleZ = radians(chf('angle_z'));
 // Apply rotation
 vector rot = set(angleX,angleY,angleZ);
 @P = qrotate(quaternion(rot), @P);
+```
+
+**Random rotation with multiply**
+```c
+float seed = chf("seed");
+
+float minAngle = chf("min_angle");
+float maxAngle = chf("max_angle");
+
+float rotx = fit01(rand(@ptnum + seed * 15), minAngle,maxAngle);
+float roty = fit01(rand(@ptnum + seed * 12), minAngle,maxAngle);
+float rotz = fit01(rand(@ptnum + seed * 25), minAngle,maxAngle);
+
+vector multiply = chv("multiply");
+
+f@rot_x = rotx * multiply.x;
+f@rot_y = roty * multiply.y;
+f@rot_z = rotz * multiply.z;
+```
+
+**Random rotation with direction**
+```c
+float seed = chf("seed");
+
+float min_angle = radians(chf("min_angle"));
+float max_angle = radians(chf("max_angle"));
+float rot = fit01(rand(@ptnum + seed * 15), min_angle,max_angle);
+vector dir = chv("direction");
+
+@rot = quaternion(rot, dir);
+```
+
+**Random offset**
+```c
+float minoff = chf("min_offset");
+float maxoff = chf("max_offset");
+
+float seed = chf("seed");
+
+float offset = fit01(rand(@ptnum + seed), minoff, maxoff);
+vector dir = chv("dir");
+
+@P += offset * dir;
 ```
 
 **Simplex noise**
