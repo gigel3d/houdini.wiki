@@ -8,6 +8,14 @@ if (@ptnum == (@numpt-1))
     setpointgroup(0, "backpt", @ptnum, 1, "set");
 ```
 
+**Set prim group for all inverted normals**
+```c
+if(v@N != {0,1,0})
+{
+    setprimgroup(0, "reverse", @primnum, 1, "set");
+}
+```
+
 **Set edge group based on direction and tolerance**
 ```c
 vector n = normalize(chv("direction"));
@@ -36,6 +44,39 @@ if(@P.y == max.y) { i@group_top = 1; }
 ```
 
 ### Attributes
+
+**Check the maximum value of an attribute**
+```c
+string var_attrib = chs("attribute");
+
+int max_num = nuniqueval(0, "point", var_attrib);
+i@max_num = max_num - 1;
+```
+
+**Remove primitives based on comparison of two attributes**
+```c
+string check_name = chs("check_name");
+
+if ((s@model_name == check_name)-1){ // compare with existing model name attribute
+    removeprim(0, @primnum, 1);
+}
+```
+
+**Set prim attributes based on range**
+```c
+int segment = chi("segments");
+string segname = chs("segment_name");
+int select = chi("vertical_selection");
+
+if(select == 1)
+{
+    s@segment = (segname + itoa(@primnum % segment)); // vertical selection
+}
+else
+{
+    s@segment = (segname + itoa(@primnum / segment)); // horizontal selection
+}
+```
 
 **Set random id to points**
 ```c
@@ -102,13 +143,26 @@ i@var_id = var_id;
 string char = chr(65); // changes 0 value to char 'a'
 int num = ord(char);
 
-
 if(i@var_id == 0){
     s@var_prefix = tolower(char);
 }
 else {
     s@var_prefix = tolower(chr(num + var_id));
 }
+```
+
+**Set random point variant id**
+```c
+float seed = chf("seed");
+
+int maxNum = detail(-1, "max_num", 0); // max variant number from a spare input
+
+string var_name = chs("attribute"); // attribute name
+string prefix = chs("prefix"); / attribute prefix
+
+float set_id = rint(fit01(rand(@ptnum + seed), 0, maxNum));
+
+setpointattrib(0, var_name, @ptnum, prefix + itoa(set_id), "set");
 ```
 
 **Removes points based on string attribute**
